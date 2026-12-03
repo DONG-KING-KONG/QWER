@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>배터리소재개론 기말 퀴즈</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef5f4;color:#172e35;font:1rem/1.6 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:clamp(22px,6vw,64px) 16px}
+header{padding:24px;background:#123b42;color:white;border-radius:20px 20px 0 0}
+h1,h2,p{margin:0} h1{font-size:clamp(1.45rem,5vw,2.15rem)} h2{font-size:1.25rem}
+header p{color:#bce2dc}
+section{background:white;padding:clamp(18px,5vw,32px);border-radius:0 0 20px 20px;box-shadow:0 12px 32px #123b4218}
+progress{width:100%;height:10px;accent-color:#007369;margin-bottom:16px}
+#count{color:#42666d;font-weight:650}
+#choices{display:grid;gap:9px;margin:18px 0}
+button{font:inherit;cursor:pointer;border:1px solid #b4ceca;border-radius:10px;background:white;color:inherit;padding:11px 14px;text-align:left}
+button:hover:not(:disabled){background:#edf8f5}
+button:focus-visible{outline:3px solid #008477;outline-offset:3px}
+button:disabled{cursor:default;opacity:1}
+button.correct{background:#e2f5eb;border-color:#238757}
+button.wrong{background:#fce9e7;border-color:#bb4d40}
+#advance{background:#00675f;color:white;border-color:#00675f;font-weight:700;margin-top:16px}
+#advance:hover{background:#004f49}
+#feedback:not(:empty){background:#f1f6f6;border-radius:10px;padding:12px}
+</style>
+<main>
+  <header><h1>배터리소재개론</h1><p>기말 대비 퀴즈</p></header>
+  <section>
+    <p id="count"></p>
+    <progress id="progress" aria-label="퀴즈 진행률"></progress>
+    <h2 id="question" tabindex="-1"></h2>
+    <div id="choices" role="group" aria-labelledby="question"></div>
+    <p id="feedback" role="status"></p>
+    <button id="advance" hidden></button>
+  </section>
+</main>
+<script>
+const questions = [
+  {
+    prompt: '결정 결함에 대한 설명으로 옳은 것은?',
+    choices: ['칼날전위의 전위선은 버거스 벡터와 평행하다.', '나선전위의 전위선은 버거스 벡터와 수직이다.', '입계는 결정 방향이 서로 다른 결정립 사이에 생기는 면결함이다.', '적층오류는 원자 하나가 격자 자리에서 빠져 생기는 점결함이다.'],
+    answer: 2,
+    explanation: '입계는 면결함이에요. 칼날전위에서는 전위선과 버거스 벡터가 수직이고, 나선전위에서는 평행해요.'
+  },
+  {
+    prompt: '철(Fe) 내부의 탄소(C)가 확산할 때 이동 방식과 온도의 영향을 옳게 설명한 것은?',
+    choices: ['탄소는 격자 사이 공간을 이동하며, 온도가 올라가면 확산계수가 커진다.', '탄소는 격자 사이 공간을 이동하며, 온도가 올라가면 확산계수가 작아진다.', '탄소는 철 원자가 빠진 격자 자리로 이동하며, 온도가 올라가면 확산계수가 커진다.', '탄소는 철 원자가 빠진 격자 자리로 이동하며, 온도는 확산계수에 영향을 주지 않는다.'],
+    answer: 0,
+    explanation: '작은 탄소 원자가 격자 사이를 이동하는 침입형 확산이에요. 온도가 오르면 원자가 활성화 에너지 장벽을 넘을 확률이 커져요.'
+  },
+  {
+    prompt: '이원계 상태도의 α + β 영역에서 α상의 조성은 10 wt% B, β상의 조성은 90 wt% B이다. 합금의 전체 조성이 30 wt% B일 때, α상의 질량 분율은?',
+    choices: ['20%', '25%', '60%', '75%'],
+    answer: 3,
+    explanation: '지렛대 법칙에서 α상의 질량 분율은 반대편 구간의 길이를 전체 길이로 나눈 값이에요. (90−30)/(90−10) = 0.75예요.'
+  },
+  {
+    prompt: '리튬이온 배터리가 방전할 때 일어나는 현상으로 옳은 것은?',
+    choices: ['리튬이온은 전해질을 통해 양극에서 음극으로 이동하며, 음극에서는 산화가 일어난다.', '리튬이온은 전해질을 통해 음극에서 양극으로 이동하며, 음극에서는 산화가 일어난다.', '전자는 전해질을 통해 음극에서 양극으로 이동하며, 양극에서는 환원이 일어난다.', '전자는 외부 회로를 통해 양극에서 음극으로 이동하며, 양극에서는 산화가 일어난다.'],
+    answer: 1,
+    explanation: '방전 시 음극은 전자를 잃어 산화돼요. 전자는 외부 회로, 리튬이온은 전해질을 통해 음극에서 양극으로 이동해요.'
+  },
+  {
+    prompt: '양극재와 음극재에 대한 설명으로 옳은 것은?',
+    choices: ['NCM 양극재의 N, C, M은 각각 니켈, 코발트, 알루미늄을 뜻한다.', '흑연 음극재는 리튬과 합금을 형성해 리튬을 저장한다.', '흑연은 층 사이에 리튬이온을 저장하고, 실리콘은 리튬과 합금을 형성해 저장한다.', '실리콘 음극재는 흑연보다 이론 비용량이 낮다.'],
+    answer: 2,
+    explanation: '흑연은 삽입형, 실리콘은 합금형 음극재예요. NCM의 M은 망가니즈(Mn)를 뜻해요.'
+  }
+];
+const count = document.querySelector('#count');
+const progress = document.querySelector('#progress');
+const question = document.querySelector('#question');
+const choices = document.querySelector('#choices');
+const feedback = document.querySelector('#feedback');
+const advance = document.querySelector('#advance');
+const labels = ['①', '②', '③', '④'];
+let current = 0;
+let score = 0;
+progress.max = questions.length;
+
+function render() {
+  progress.value = current;
+  choices.replaceChildren();
+  feedback.textContent = '';
+  advance.hidden = true;
+  const item = questions[current];
+  if (!item) {
+    count.textContent = '퀴즈 완료';
+    question.textContent = `총점 ${score} / ${questions.length}`;
+    advance.textContent = '다시 풀기';
+    advance.hidden = false;
+    return;
+  }
+  count.textContent = `문제 ${current + 1} / ${questions.length}`;
+  question.textContent = item.prompt;
+  item.choices.forEach((choice, index) => {
+    const button = document.createElement('button');
+    button.textContent = `${labels[index]} ${choice}`;
+    button.addEventListener('click', () => {
+      const correct = index === item.answer;
+      score += Number(correct);
+      for (const option of choices.children) option.disabled = true;
+      choices.children[item.answer].classList.add('correct');
+      if (!correct) button.classList.add('wrong');
+      feedback.textContent = `${correct ? '정답이에요.' : '정답은 ' + labels[item.answer] + '번이에요.'} ${item.explanation}`;
+      progress.value = current + 1;
+      advance.textContent = current + 1 === questions.length ? '결과 보기' : '다음 문제';
+      advance.hidden = false;
+      advance.focus();
+    });
+    choices.append(button);
+  });
+}
+advance.addEventListener('click', () => {
+  if (current === questions.length) {
+    current = 0;
+    score = 0;
+  } else {
+    current += 1;
+  }
+  render();
+  question.focus();
+});
+render();
+</script>
+</html>
